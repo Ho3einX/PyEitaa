@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyeitaa"
+dynamic = ["version"]
+description = "Asyncio Python library for the Eitaa messenger API"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "CipherX" }]
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Framework :: AsyncIO",
+    "Topic :: Communications :: Chat",
+]
+
+[project.urls]
+Homepage = "https://github.com/Ho3einX/PyEitaa"
+
+[tool.setuptools.dynamic]
+version = { attr = "pyeitaa.version.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["pyeitaa*"]
+
+[tool.setuptools.package-data]
+"pyeitaa.tl" = ["*.json"]
