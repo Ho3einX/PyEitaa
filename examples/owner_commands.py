@@ -12,26 +12,19 @@ Send these from your phone or any other Eitaa app, in any chat:
 
 The command message is edited in place, so the script never reacts to its own output.
 
-Run with the fast HTTP mode (default) or the real time TCP mode:
+Run it with:
 
     python owner_commands.py
-    python owner_commands.py tcp
 """
 import datetime
 import logging
-import sys
 import time
 
 from pyeitaa import EitaaClient, events
 
 logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
 
-MODE = sys.argv[1] if len(sys.argv) > 1 else "http"
-
-if MODE == "tcp":
-    client = EitaaClient("owner_tcp", connection="tcp")
-else:
-    client = EitaaClient("owner", updates_interval=0.6, fast_updates_interval=0.25)
+client = EitaaClient("owner", updates_interval=0.6, fast_updates_interval=0.25)
 
 
 @client.on(events.NewMessage(outgoing=True, pattern=r"^\.ping$"))
@@ -77,8 +70,7 @@ async def log_everything(event):
 
 async def announce():
     me = await client.get_me()
-    print("Listening for messages from %s (%s) in %s mode. Press Ctrl+C to stop." % (
-        me.first_name, me.id, MODE))
+    print("Listening for messages from %s (%s). Press Ctrl+C to stop." % (me.first_name, me.id))
 
 
 client.start()

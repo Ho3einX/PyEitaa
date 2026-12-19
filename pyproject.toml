@@ -18,9 +18,6 @@ classifiers = [
     "Topic :: Communications :: Chat",
 ]
 
-[project.optional-dependencies]
-fast = ["cryptography>=41"]
-
 [project.urls]
 Homepage = "https://github.com/Ho3einX/PyEitaa"
 
