@@ -1,4 +1,5 @@
 """Sign in, sign up, two step verification and log out."""
+import asyncio
 import getpass
 import inspect
 
@@ -20,10 +21,12 @@ class AuthMethods:
         Works both as `await client.start()` and as plain `client.start()`.
         """
         coroutine = self._start(phone, password, code_callback, first_name, last_name, max_attempts)
-        if self.loop.is_running():
-            return coroutine
-        self.loop.run_until_complete(coroutine)
-        return self
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            self.loop.run_until_complete(coroutine)
+            return self
+        return coroutine
 
     async def _start(self, phone, password, code_callback, first_name, last_name, max_attempts):
         if not self.is_connected():

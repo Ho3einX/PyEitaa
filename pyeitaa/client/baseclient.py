@@ -67,6 +67,9 @@ class BaseClient:
             except RuntimeError:
                 self._loop = asyncio.new_event_loop()
                 asyncio.set_event_loop(self._loop)
+        elif self._loop.is_closed():
+            self._loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(self._loop)
         return self._loop
 
     def _app_info(self):
@@ -128,18 +131,24 @@ class BaseClient:
             self.session.process_entities(_EntityBag(users or [], chats or []))
 
     async def __aenter__(self):
-        await self.start()
+        await self._start_default()
         return self
 
     async def __aexit__(self, *args):
         await self.disconnect()
 
     def __enter__(self):
-        self.loop.run_until_complete(self.start())
+        self.loop.run_until_complete(self._start_default())
         return self
 
     def __exit__(self, *args):
-        self.loop.run_until_complete(self.disconnect())
+        if not self.loop.is_closed():
+            self.loop.run_until_complete(self.disconnect())
+
+    async def _start_default(self):
+        import getpass
+        return await self._start(lambda: input("Phone number: "), lambda: getpass.getpass("Password: "),
+                                 None, "New User", "", 3)
 
 
 class _EntityBag:
