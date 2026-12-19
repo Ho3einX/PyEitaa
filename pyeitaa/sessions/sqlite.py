@@ -22,7 +22,10 @@ class SQLiteSession(MemorySession):
                        " pts integer, qts integer, date integer, seq integer)")
         cursor.execute("create table if not exists entities (id integer, kind text, hash integer, username text,"
                        " phone text, name text, primary key (id, kind))")
+        cursor.execute("create table if not exists kv (key text primary key, value text)")
         cursor.execute("insert or ignore into version values (?)", (VERSION,))
+        for key, value in cursor.execute("select key, value from kv").fetchall():
+            self._values[key] = value
         row = cursor.execute("select token, imei from auth where id = 1").fetchone()
         if row:
             self._token, self._imei = row[0] or "", row[1] or ""
@@ -49,6 +52,11 @@ class SQLiteSession(MemorySession):
     def imei(self, value):
         self._imei = value or ""
         self._save_auth()
+
+    def set_value(self, key, value):
+        super().set_value(key, value)
+        self._cursor().execute("insert or replace into kv values (?, ?)", (key, value))
+        self._conn.commit()
 
     def set_update_state(self, pts, qts, date, seq):
         super().set_update_state(pts, qts, date, seq)

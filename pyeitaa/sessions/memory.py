@@ -17,6 +17,13 @@ class MemorySession(Session):
         self._imei = ""
         self._state = None
         self._entities = {}
+        self._values = {}
+
+    def get_value(self, key, default=None):
+        return self._values.get(key, default)
+
+    def set_value(self, key, value):
+        self._values[key] = value
 
     @property
     def token(self):

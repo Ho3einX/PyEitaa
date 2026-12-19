@@ -48,6 +48,12 @@ class Session(ABC):
     def get_entity_rows_by_phone(self, phone):
         raise NotImplementedError
 
+    def get_value(self, key, default=None):
+        return default
+
+    def set_value(self, key, value):
+        pass
+
     def save(self):
         pass
 

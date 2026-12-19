@@ -11,6 +11,9 @@ license = { file = "LICENSE" }
 authors = [{ name = "CipherX" }]
 requires-python = ">=3.9"
 dependencies = []
+
+[project.optional-dependencies]
+fast = ["cryptography>=41"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",

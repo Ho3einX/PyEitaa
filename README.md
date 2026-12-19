@@ -123,8 +123,29 @@ except errors.RPCError as e:
     print(e.code, e.message)
 ```
 
-How updates work
-----------------
+Real time mode (TCP)
+--------------------
+
+The official Android app talks MTProto 2.0 over a persistent TCP socket to `2.189.58.63:443`. The server
+pushes every update down that socket the moment it happens. PyEitaa implements the same channel:
+
+```python
+client = EitaaClient("me_tcp", connection="tcp")
+```
+
+* obfuscated transport with intermediate framing
+* auth key exchange (req_pq_multi, RSA with the app's three server keys, Diffie-Hellman)
+* MTProto 2.0 encryption (SHA-256 msg_key, AES-256-IGE), containers, gzip, acks, salts, time sync
+* automatic reconnection and keep-alive pings
+* pushed updates go straight to your event handlers; a slow getDifference poll (every 30 s) only fills gaps
+
+The TCP mode uses the Android app's api_id and its own login, so it needs a separate session file from the
+HTTP mode. The server may refuse connections from outside Iran.
+
+For speed install a native AES backend (optional): `pip install tgcrypto` or `pip install cryptography`.
+
+How updates work (HTTP mode)
+----------------------------
 
 Eitaa does not offer a push socket to web clients. Its web app polls `updates.getDifference` every
 35 seconds, which is why naive clients receive messages late. PyEitaa instead:
