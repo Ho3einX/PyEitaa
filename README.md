@@ -311,6 +311,9 @@ async def deleted(event):
     print("deleted", event.deleted_ids)
 ```
 
+A complete real world example, `examples/channel_copier.py`, republishes new posts of source channels in
+your own channel, removing ids, links and hashtags and adding your signature.
+
 Raise `events.StopPropagation` inside a handler to stop the handlers registered after it.
 
 Message and Dialog objects
@@ -547,6 +550,9 @@ async def ping(event):
 <div dir="rtl" align="right">
 
 نمونهٔ کامل این حالت در `examples/owner_commands.py` است.
+
+**کپی خودکار کانال**: `examples/channel_copier.py` هر پست جدید کانال(های) مبدا را دانلود و دوباره در کانال شما منتشر
+می‌کند؛ آیدی‌ها، لینک‌ها و هشتگ‌ها را حذف و آیدی کانال شما را زیر کپشن می‌گذارد. آلبوم‌ها، ویرایش و حذف هم همگام می‌شوند.
 
 **API خام**: همهٔ متدها در `pyeitaa.functions` و همهٔ نوع‌ها در `pyeitaa.types` هستند. فهرست کامل با پارامترها
 در [docs/API_REFERENCE.md](docs/API_REFERENCE.md) آمده است.
