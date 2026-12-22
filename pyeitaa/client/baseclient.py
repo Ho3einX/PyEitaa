@@ -9,6 +9,7 @@ from ..crypto import generate_imei
 from ..network import HttpConnection, EitaaSender, LAYER
 from ..sessions import Session, SQLiteSession, MemorySession
 from ..tl import TLRequest, types
+from ..tl.tlobject import TLObject
 
 DEFAULT_API_ID = 1025907
 DEFAULT_API_HASH = "452b0359b988148995f22ff0f4229750"
@@ -16,6 +17,25 @@ DEFAULT_API_HASH = "452b0359b988148995f22ff0f4229750"
 with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "tl", "no_send.json")) as _handle:
     import json as _json
     UNSUPPORTED_METHODS = frozenset(_json.load(_handle))
+
+
+def _carries_upload(obj, depth=0):
+    """
+    True when a request references a file uploaded with saveFilePart. Eitaa keeps the
+    uploaded parts on the upload server that received them, so the request that uses
+    the file (sendMedia, uploadMedia, uploadProfilePhoto, editPhoto ...) must go to the
+    same upload connection, exactly like the official web client does.
+    """
+    if depth > 6 or obj is None:
+        return False
+    if isinstance(obj, (types.InputFile, types.InputFileBig)):
+        return True
+    if isinstance(obj, (list, tuple)):
+        return any(_carries_upload(item, depth + 1) for item in obj)
+    if isinstance(obj, TLObject):
+        return any(_carries_upload(value, depth + 1) for value in vars(obj).values()
+                   if isinstance(value, (TLObject, list, tuple)))
+    return False
 
 
 class BaseClient:
@@ -105,6 +125,8 @@ class BaseClient:
             return await asyncio.gather(*(self._call(r, pool, channel) for r in request))
         if not isinstance(request, TLRequest):
             raise TypeError("You can only invoke requests, not %s" % type(request).__name__)
+        if pool == "client" and _carries_upload(request):
+            pool, channel = "upload", "upload"
         if request.QUALNAME in UNSUPPORTED_METHODS:
             self._log.warning("%s is not sent by the official web client and may be rejected", request.QUALNAME)
         result = await self._sender.send(request, pool=pool, channel=channel)
