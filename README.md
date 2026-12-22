@@ -314,6 +314,11 @@ async def deleted(event):
 A complete real world example, `examples/channel_copier.py`, republishes new posts of source channels in
 your own channel, removing ids, links and hashtags and adding your signature.
 
+`examples/live_clock.py` keeps a live Tehran clock on your profile: every minute, exactly on the minute, it
+renders the time into a new photo (a different font each minute), sets it and deletes the previous one, and
+can also put the time in your name or bio from a template such as `Vex {time}`. Toggle it from any chat with
+`.profile on|off`, `.name on|off`, `.bio on|off`, `.name set ...`, `.bio set ...` and `.clock`.
+
 Raise `events.StopPropagation` inside a handler to stop the handlers registered after it.
 
 Message and Dialog objects
@@ -553,6 +558,10 @@ async def ping(event):
 
 **کپی خودکار کانال**: `examples/channel_copier.py` هر پست جدید کانال(های) مبدا را دانلود و دوباره در کانال شما منتشر
 می‌کند؛ آیدی‌ها، لینک‌ها و هشتگ‌ها را حذف و آیدی کانال شما را زیر کپشن می‌گذارد. آلبوم‌ها، ویرایش و حذف هم همگام می‌شوند.
+
+**ساعت زنده پروفایل**: `examples/live_clock.py` هر دقیقه دقیقاً سر ثانیهٔ صفر، ساعت تهران را با فونت متفاوت روی عکس
+می‌نویسد، عکس پروفایل را عوض و عکس قبلی را حذف می‌کند. ساعت در اسم و بیو هم با قالب دلخواه مثل `Vex {time}` قرار
+می‌گیرد. کنترل با دستورهای `.profile on|off`، `.name on|off`، `.bio on|off`، `.name set ...`، `.bio set ...` و `.clock`.
 
 **API خام**: همهٔ متدها در `pyeitaa.functions` و همهٔ نوع‌ها در `pyeitaa.types` هستند. فهرست کامل با پارامترها
 در [docs/API_REFERENCE.md](docs/API_REFERENCE.md) آمده است.
