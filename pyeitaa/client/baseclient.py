@@ -23,6 +23,8 @@ class BaseClient:
     session          a file name (SQLite), a Session instance, or None for memory only
     api_id/api_hash  defaults are the values the web client uses
     proxy            "http://host:port" for an HTTP CONNECT proxy
+    verify_ssl       "auto" (default) verifies TLS and, for a host whose certificate this system does not
+                     trust, continues over MTProto encryption alone; True always verifies; False never does
     updates_interval       seconds between update polls when idle
     fast_updates_interval  seconds between polls right after activity
     """
@@ -30,7 +32,8 @@ class BaseClient:
     def __init__(self, session="pyeitaa", api_id=DEFAULT_API_ID, api_hash=DEFAULT_API_HASH, *,
                  account_number=1, proxy=None, timeout=30, request_retries=3, device_model=None,
                  system_version=None, app_version=None, lang_code="fa", receive_updates=True,
-                 updates_interval=1.0, fast_updates_interval=0.3, loop=None, base_logger=None):
+                 updates_interval=1.0, fast_updates_interval=0.3, loop=None, base_logger=None,
+                 verify_ssl="auto"):
         if isinstance(session, Session):
             self.session = session
         elif session is None:
@@ -51,7 +54,8 @@ class BaseClient:
         self._loop = loop
         if not self.session.imei:
             self.session.imei = generate_imei(account_number)
-        self._connection = HttpConnection(timeout=timeout, proxy=proxy, retries=request_retries)
+        self._connection = HttpConnection(timeout=timeout, proxy=proxy, retries=request_retries,
+                                          verify_ssl=verify_ssl)
         self._sender = EitaaSender(self._connection, self.session, self._app_info, layer=LAYER)
         self._self_id = None
         self._self_user = None

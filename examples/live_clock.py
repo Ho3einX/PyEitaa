@@ -320,8 +320,12 @@ class LiveClock:
                 jobs.append(self._apply_text("bio", moment))
             if jobs:
                 started = time.perf_counter()
-                await asyncio.gather(*jobs, return_exceptions=True)
-                log.info("%s applied in %.0f ms", moment.strftime("%H:%M"), (time.perf_counter() - started) * 1000)
+                results = await asyncio.gather(*jobs, return_exceptions=True)
+                errors = [r for r in results if isinstance(r, BaseException)]
+                for error in errors:
+                    log.warning("%s failed: %s", moment.strftime("%H:%M"), error)
+                if not errors:
+                    log.info("%s applied in %.0f ms", moment.strftime("%H:%M"), (time.perf_counter() - started) * 1000)
 
     async def run(self):
         if not self.state["profile"] and self.state["clock_photos"]:

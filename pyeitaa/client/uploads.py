@@ -38,7 +38,10 @@ class UploadMethods:
                     file_id=file_id, file_part=index, file_total_parts=total, bytes=chunk)
             else:
                 request = functions.upload.SaveFilePartRequest(file_id=file_id, file_part=index, bytes=chunk)
-            await self._call(request, pool="upload", channel="upload")
+            try:
+                await self._call(request, pool="upload", channel="upload")
+            except (ConnectionError, OSError):
+                await self._call(request, pool="client", channel="upload")
             if progress_callback:
                 progress_callback(min((index + 1) * part_size, len(data)), len(data))
         if big:

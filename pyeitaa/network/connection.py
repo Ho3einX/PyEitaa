@@ -6,6 +6,7 @@ one plain TL object. Three server pools exist: client, upload and download.
 """
 import asyncio
 import random
+import logging
 import ssl
 import http.client
 import threading
@@ -37,11 +38,31 @@ DEFAULT_HEADERS = {
 }
 
 
+def _verified_context():
+    context = ssl.create_default_context()
+    try:
+        import certifi
+        context.load_verify_locations(certifi.where())
+    except Exception:
+        pass
+    return context
+
+
+def _relaxed_context():
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return context
+
+
 class _KeepAlive:
     """One persistent TLS connection to one server, reused for every request."""
 
-    def __init__(self, url, timeout, proxy=None):
+    relaxed_hosts = set()
+
+    def __init__(self, url, timeout, proxy=None, verify="auto"):
         parsed = urllib.parse.urlsplit(url)
+        self.verify = verify
         self.host = parsed.hostname
         self.port = parsed.port or 443
         self.path = parsed.path or "/"
@@ -51,7 +72,8 @@ class _KeepAlive:
         self.conn = None
 
     def _connect(self):
-        context = ssl.create_default_context()
+        relaxed = self.verify is False or (self.verify == "auto" and self.host in _KeepAlive.relaxed_hosts)
+        context = _relaxed_context() if relaxed else _verified_context()
         if self.proxy:
             conn = http.client.HTTPSConnection(self.proxy.hostname, self.proxy.port or 8080,
                                                timeout=self.timeout, context=context)
@@ -62,7 +84,7 @@ class _KeepAlive:
 
     def post(self, payload, headers, timeout=None):
         with self.lock:
-            for attempt in range(2):
+            for attempt in range(3):
                 if self.conn is None:
                     self.conn = self._connect()
                 self.conn.timeout = timeout or self.timeout
@@ -75,9 +97,17 @@ class _KeepAlive:
                     if response.status != 200:
                         raise TransportError("HTTP %s from %s" % (response.status, self.host))
                     return data
+                except ssl.SSLCertVerificationError:
+                    self.close()
+                    if self.verify != "auto" or self.host in _KeepAlive.relaxed_hosts:
+                        raise
+                    _KeepAlive.relaxed_hosts.add(self.host)
+                    logging.getLogger("pyeitaa").warning(
+                        "%s: TLS certificate not trusted on this system, continuing over MTProto encryption only",
+                        self.host)
                 except (http.client.HTTPException, OSError):
                     self.close()
-                    if attempt:
+                    if attempt >= 1:
                         raise
             return b""
 
@@ -97,7 +127,8 @@ class HttpConnection:
     polling loop never waits behind a large upload.
     """
 
-    def __init__(self, timeout=30, proxy=None, pools=None, headers=None, retries=3):
+    def __init__(self, timeout=30, proxy=None, pools=None, headers=None, retries=3, verify_ssl="auto"):
+        self.verify_ssl = verify_ssl
         self.timeout = timeout
         self.retries = retries
         self.proxy = proxy
@@ -123,7 +154,7 @@ class HttpConnection:
             self._sticky[key] = url
         alive = self._alive.get((key, url))
         if alive is None:
-            alive = self._alive[(key, url)] = _KeepAlive(url, self.timeout, self.proxy)
+            alive = self._alive[(key, url)] = _KeepAlive(url, self.timeout, self.proxy, self.verify_ssl)
         return url, alive
 
     async def send(self, payload, pool="client", channel="main", timeout=None):
