@@ -6,6 +6,9 @@
 <p align="center"><b>Created by CipherX</b></p>
 
 <p align="center">
+  <a href="https://pypi.org/project/eitaax/"><img src="https://img.shields.io/pypi/v/eitaax?style=for-the-badge&color=orange&label=pypi" alt="PyPI"></a>
+  <a href="https://pepy.tech/project/eitaax"><img src="https://img.shields.io/pepy/dt/eitaax?style=for-the-badge&color=orange&label=downloads" alt="Downloads"></a>
+  <a href="https://github.com/Ho3einX/PyEitaa/releases/latest"><img src="https://img.shields.io/github/v/release/Ho3einX/PyEitaa?style=for-the-badge&color=orange" alt="Release"></a>
   <img src="https://img.shields.io/badge/python-3.9%2B-orange?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/asyncio-native-orange?style=for-the-badge" alt="asyncio">
   <img src="https://img.shields.io/badge/API%20layer-135-orange?style=for-the-badge" alt="Layer 135">
@@ -19,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ho3einx.github.io/PyEitaa/">Documentation</a> ·
   <a href="docs/API_REFERENCE.md">Raw API reference</a> ·
   <a href="examples">Examples</a> ·
   <a href="https://github.com/Ho3einX/PyEitaa/issues">Issues</a>
