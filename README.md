@@ -64,7 +64,13 @@ Installation
 ------------
 
 ```bash
-pip install git+https://github.com/Ho3einX/PyEitaa
+pip install eitaax
+```
+
+With the live clock extras (Pillow, certifi):
+
+```bash
+pip install "eitaax[clock]"
 ```
 
 Upgrade to the newest commit:
@@ -73,7 +79,7 @@ Upgrade to the newest commit:
 pip install --no-cache-dir --force-reinstall git+https://github.com/Ho3einX/PyEitaa
 ```
 
-Python 3.9 or newer is required. The package is imported as `pyeitaa`.
+Python 3.9 or newer is required. The package is published on PyPI as `eitaax` and imported as `pyeitaa`.
 
 Quick start
 -----------
@@ -444,7 +450,7 @@ tests/           offline tests: python -m unittest discover tests
 </div>
 
 ```bash
-pip install git+https://github.com/Ho3einX/PyEitaa
+pip install eitaax
 ```
 
 <div dir="rtl" align="right">

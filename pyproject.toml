@@ -3,15 +3,19 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyeitaa"
+name = "eitaax"
 dynamic = ["version"]
 description = "Asyncio Python library for the Eitaa messenger API"
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "CipherX" }]
+keywords = ["eitaa", "mtproto", "asyncio", "userbot", "messenger", "api"]
 requires-python = ">=3.9"
 dependencies = []
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
     "Framework :: AsyncIO",
@@ -23,6 +27,9 @@ clock = ["pillow>=9.2", "certifi"]
 
 [project.urls]
 Homepage = "https://github.com/Ho3einX/PyEitaa"
+Source = "https://github.com/Ho3einX/PyEitaa"
+Issues = "https://github.com/Ho3einX/PyEitaa/issues"
+Changelog = "https://github.com/Ho3einX/PyEitaa/blob/main/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
 version = { attr = "pyeitaa.version.__version__" }
