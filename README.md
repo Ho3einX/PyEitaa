@@ -598,6 +598,11 @@ Disclaimer
 EitaaPy is an unofficial project and is not affiliated with Eitaa. Use it with your own account and follow
 the service rules; bulk messaging or spam can get an account banned.
 
+Changelog and contributing
+--------------------------
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 License
 -------
 
