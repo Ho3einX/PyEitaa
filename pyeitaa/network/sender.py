@@ -64,11 +64,11 @@ class EitaaSender:
                     await self.refresh_token()
                     continue
                 raise rpc_message_to_error(code, text, request)
-            if name in ("EitaaUpdatesExpireToken", "EitaaTokenUpdating") and attempt < MAX_TOKEN_RETRIES:
+            if name in ("EitaaUpdatesExpireToken", "EitaaUpdatesExpireTokenRequest", "EitaaTokenUpdating", "EitaaTokenUpdatingRequest") and attempt < MAX_TOKEN_RETRIES:
                 attempt += 1
                 await self.refresh_token()
                 continue
-            if name == "EitaaUpdatesToken" and attempt < MAX_TOKEN_RETRIES:
+            if name in ("EitaaUpdatesToken", "EitaaUpdatesTokenRequest") and attempt < MAX_TOKEN_RETRIES:
                 attempt += 1
                 self.session.token = result.token
                 continue
